@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Voices of KRL",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.main",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Voices of KRL (run.sh)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bash run.sh",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

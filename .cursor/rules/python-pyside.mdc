@@ -1,0 +1,14 @@
+---
+description: PySide6-конвенции для UI-модулей
+globs: src/**/*.py
+alwaysApply: false
+---
+
+# PySide6 в этом проекте
+
+- PySide6 6.11, не PyQt
+- Виджеты принимают `project_root: str` в `__init__`
+- Медиа: `QMediaPlayer` + `QAudioOutput`, не pygame
+- Карта: `QGraphicsView` / `QGraphicsScene` / `QGraphicsSvgItem`
+- Жесты: `grabGesture(Qt.PinchGesture)`, `QEvent.Gesture`
+- Не добавлять зависимости без необходимости; numpy/soundfile только для FFT в плеере

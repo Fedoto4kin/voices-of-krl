@@ -1,0 +1,29 @@
+---
+description: Контекст проекта «Голоса Тверской Карелии» — киоск PySide6
+alwaysApply: true
+---
+
+# voices-of-krl
+
+Киоск для музея: карта + аудио карельской речи. Не веб, не мобильное — десктоп Qt6 fullscreen.
+
+## При правках кода
+
+- Запуск: `bash run.sh` или `python3 -m src.main` из корня репозитория
+- Из IDE: F5 (debug), Ctrl+Shift+B (быстрый run), конфиги в `.vscode/`
+- Не трогать `venv/`, не читать MP3/JPG
+- Папка `utilites/` — намеренная опечатка, сохранять при рефакторинге
+- Пути к ресурсам только через `project_root` + `assets/`
+- Новые населённые пункты: править `assets/data/points.json` (поля x/y для SVG-карты)
+- Аудиофайлы класть в `assets/data/audio/`, имя — в JSON
+
+## UI-паттерны проекта
+
+- Сигналы Qt для связи компонентов (не callback-цепочки)
+- `MarkerManager` управляет состоянием маркеров, `AudioController` — плеером
+- Idle 5 мин в `MainWindow` — не ломать логику `audio_is_playing`
+- Тач: pinch-zoom в `MapView`, blank cursor везде
+
+## Минимальный scope
+
+Музейный киоск: стабильность важнее абстракций. Inline-стили, без лишних фреймворков.
