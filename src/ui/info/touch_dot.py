@@ -66,5 +66,10 @@ class TouchDot(QWidget):
 
         painter.drawEllipse(center, radius, radius)
 
+    def rescale(self, dot_size: int) -> None:
+        self.dot_size = dot_size
+        self.max_radius = dot_size * 6
+        self.setFixedSize(self.max_radius * 2, self.max_radius * 2)
+
     def mousePressEvent(self, event):
         self.clicked.emit()
