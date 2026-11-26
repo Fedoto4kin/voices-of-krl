@@ -14,11 +14,8 @@ class AudioController(QObject):
         """Attach the AudioPlayerWidget."""
         self.player_widget = widget
 
-        # конец трека
         if hasattr(widget.player, "mediaStatusChanged"):
             widget.player.mediaStatusChanged.connect(self._on_media_status)
-
-        # ручное закрытие плеера (крестик)
         if hasattr(widget, "closed"):
             widget.closed.connect(self._on_closed)
 
