@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
+# Voices of KRL launcher.
+#   bash run.sh           — быстрый старт (без pip/dpkg, если venv уже готов)
+#   bash run.sh --setup   — полная проверка системных пакетов и установка зависимостей
 
 set -e
 cd "$(dirname "$0")"
+
+SETUP=0
+if [[ "${1:-}" == "--setup" ]]; then
+    SETUP=1
+fi
 
 REQUIRED_LIBS=(
     libxcb-cursor0
@@ -18,43 +26,74 @@ REQUIRED_LIBS=(
     libglu1-mesa
 )
 
-echo "Checking system dependencies..."
-MISSING=()
-for LIB in "${REQUIRED_LIBS[@]}"; do
-    dpkg -s "$LIB" &> /dev/null || MISSING+=("$LIB")
-done
+VERSION="0.0.0"
+if [[ -f VERSION ]]; then
+    VERSION="$(tr -d '[:space:]' < VERSION)"
+fi
 
-if [ ${#MISSING[@]} -ne 0 ]; then
-    echo "Missing system packages:"
-    for LIB in "${MISSING[@]}"; do
-        echo "  - $LIB"
+check_system_deps() {
+    echo "Checking system dependencies..."
+    MISSING=()
+    for LIB in "${REQUIRED_LIBS[@]}"; do
+        dpkg -s "$LIB" &> /dev/null || MISSING+=("$LIB")
     done
-    echo ""
-    echo "Install them with:"
-    echo "sudo apt install ${MISSING[*]}"
-    exit 1
-fi
 
-echo "All system dependencies are installed."
+    if [ ${#MISSING[@]} -ne 0 ]; then
+        echo "Missing system packages:"
+        for LIB in "${MISSING[@]}"; do
+            echo "  - $LIB"
+        done
+        echo ""
+        echo "Install them with:"
+        echo "sudo apt install ${MISSING[*]}"
+        exit 1
+    fi
+    echo "All system dependencies are installed."
+}
 
-if ! command -v python3 &> /dev/null; then
-    echo "Python3 not found. Please install Python 3.10+"
-    exit 1
-fi
+ensure_python() {
+    if ! command -v python3 &> /dev/null; then
+        echo "Python3 not found. Please install Python 3.10+"
+        exit 1
+    fi
+}
 
-if [ ! -d "venv" ]; then
+install_python_deps() {
+    echo "Installing Python dependencies..."
+    pip install --upgrade pip
+    if [[ -f requirements.txt ]]; then
+        pip install -r requirements.txt
+        sha256sum requirements.txt | awk '{print $1}' > venv/.deps_hash
+    fi
+}
+
+deps_outdated() {
+    [[ ! -f requirements.txt ]] && return 1
+    [[ ! -f venv/.deps_hash ]] && return 0
+    local current
+    current="$(sha256sum requirements.txt | awk '{print $1}')"
+    [[ "$(cat venv/.deps_hash)" != "$current" ]]
+}
+
+# --- bootstrap ---
+ensure_python
+
+if [[ ! -d venv ]]; then
     echo "Creating virtual environment..."
     python3 -m venv venv
+    SETUP=1
 fi
 
+# shellcheck disable=SC1091
 source venv/bin/activate
 
-pip install --upgrade pip
-
-if [ -f "requirements.txt" ]; then
-    echo "Installing Python dependencies..."
-    pip install -r requirements.txt
+if [[ "$SETUP" -eq 1 ]]; then
+    check_system_deps
+    install_python_deps
+elif deps_outdated; then
+    echo "requirements.txt changed — updating dependencies..."
+    install_python_deps
 fi
 
-echo "Starting Voices of KRL..."
+echo "Starting Voices of KRL v${VERSION}..."
 python3 -m src.main
